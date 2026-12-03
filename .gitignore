@@ -1,0 +1,6 @@
+models/
+ref/
+build/
+*.bin
+*.o
+.DS_Store
