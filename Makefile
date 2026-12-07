@@ -4,7 +4,7 @@ CFLAGS_DEBUG   = $(CFLAGS_COMMON) -O0 -g -fsanitize=address,undefined
 CFLAGS_RELEASE = $(CFLAGS_COMMON) -O2
 LDLIBS = -lm
 
-SRC   = src/main.c
+SRC   = src/main.c	src/model.c
 BUILD = build
 
 .PHONY: debug release test clean
