@@ -4,23 +4,37 @@ CFLAGS_DEBUG   = $(CFLAGS_COMMON) -O0 -g -fsanitize=address,undefined
 CFLAGS_RELEASE = $(CFLAGS_COMMON) -O2
 LDLIBS = -lm
 
-SRC   = src/main.c	src/model.c
+# engine sources, without main.c (the tests have their own main)
+LIB   = src/model.c src/ops.c src/tokenizer.c src/sampler.c
+HDRS  = $(wildcard src/*.h) $(wildcard tests/*.h)
 BUILD = build
+PY    = python3
 
-.PHONY: debug release test clean
+.PHONY: debug release test data clean
 
-debug:
+# ./build/tiny        engine with sanitizers, for development
+debug: $(LIB) src/main.c $(HDRS)
 	mkdir -p $(BUILD)
-	$(CC) $(CFLAGS_DEBUG) $(SRC) -o $(BUILD)/tiny $(LDLIBS)
+	$(CC) $(CFLAGS_DEBUG) src/main.c $(LIB) -o $(BUILD)/tiny $(LDLIBS)
 
-release:
+# ./build/tiny        optimized, the only build to benchmark
+release: $(LIB) src/main.c $(HDRS)
 	mkdir -p $(BUILD)
-	$(CC) $(CFLAGS_RELEASE) $(SRC) -o $(BUILD)/tiny $(LDLIBS)
+	$(CC) $(CFLAGS_RELEASE) src/main.c $(LIB) -o $(BUILD)/tiny $(LDLIBS)
 
-test:
+# every op, then the whole model, against the PyTorch reference (debug flags)
+test: $(LIB) $(HDRS)
 	mkdir -p $(BUILD)
-	$(CC) $(CFLAGS_DEBUG) tests/test_ops.c -o $(BUILD)/test_ops $(LDLIBS)
+	$(CC) $(CFLAGS_DEBUG) tests/test_ops.c src/ops.c -o $(BUILD)/test_ops $(LDLIBS)
+	$(CC) $(CFLAGS_DEBUG) tests/test_model.c $(LIB) -o $(BUILD)/test_model $(LDLIBS)
 	./$(BUILD)/test_ops
+	./$(BUILD)/test_model
+
+# regenerate models/*.bin and ref/ from the checkpoint (needs the .venv)
+data:
+	$(PY) tools/export_model.py
+	$(PY) tools/export_tok.py
+	$(PY) tools/export_ref.py
 
 clean:
 	rm -rf $(BUILD)
