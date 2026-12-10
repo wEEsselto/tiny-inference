@@ -1,0 +1,2 @@
+date,commit,label,cflags,threads,prefill_tok_s,decode_tok_s,decode_min,decode_max,peak_mb,ppl,top1_agree,idle_w,cpu_w,j_per_tok,tok_per_j,sys_idle_w,sys_w,sys_j_per_tok,sys_tok_per_j
+2026-12-10T15:07:35,1fd0191-dirty,baseline fp32,-Wall -Wextra -std=c11 -O2,1,115.21,110.90,108.24,112.90,63.5,4.5948,1.0000,0.469,2.442,0.02129,46.97,6.115,10.904,0.04222,23.69

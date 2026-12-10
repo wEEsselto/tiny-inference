@@ -10,7 +10,7 @@ HDRS  = $(wildcard src/*.h) $(wildcard tests/*.h)
 BUILD = build
 PY    = python3
 
-.PHONY: debug release test data clean
+.PHONY: debug release test bench print-flags data clean
 
 # ./build/tiny        engine with sanitizers, for development
 debug: $(LIB) src/main.c $(HDRS)
@@ -29,6 +29,14 @@ test: $(LIB) $(HDRS)
 	$(CC) $(CFLAGS_DEBUG) tests/test_model.c $(LIB) -o $(BUILD)/test_model $(LDLIBS)
 	./$(BUILD)/test_ops
 	./$(BUILD)/test_model
+
+# ./build/bench       benchmark binary, built with the release flags (see bench/run.py)
+bench: $(LIB) bench/bench.c $(HDRS)
+	mkdir -p $(BUILD)
+	$(CC) $(CFLAGS_RELEASE) bench/bench.c $(LIB) -o $(BUILD)/bench $(LDLIBS)
+
+print-flags:
+	@echo $(CFLAGS_RELEASE)
 
 # regenerate models/*.bin and ref/ from the checkpoint (needs the .venv)
 data:
